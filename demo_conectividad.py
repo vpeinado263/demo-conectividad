@@ -1,20 +1,52 @@
 #!/usr/bin/env python3
 """
-DEMOSTRACION PRACTICA DE CONECTIVIDAD EN ORACLE DATABASE 23ai
-Modulo 5 - Clase 1: Conectividad, Connection Pooling y Seguridad
+DEMOSTRACIÓN PRÁCTICA DE CONECTIVIDAD EN ORACLE DATABASE
+Módulo 5 - Clases 42 y 43: Conectividad JDBC/ODBC, Connection Pooling y Seguridad
 
-Este script permite demostrar en vivo desde la consola:
-1. Benchmark de Rendimiento: Sin Connection Pool vs Con Connection Pool.
-2. Fuga de Conexiones (Connection Leak): Agotamiento del pool (DPY-4005) y sesiones huerfanas.
-3. Diagnostico en Vivo en la BD: Inspeccion de V$SESSION, V$PROCESS, memoria PGA y LAST_CALL_ET.
-4. Seguridad de Credenciales: Riesgos de Hardcoding vs Variables de Entorno.
+Práctica desarrollada a partir de la consigna del curso y adaptada
+para realizar las pruebas de forma local con Python y Oracle Database.
 
-Uso:
+El script permite demostrar desde la consola:
+
+1. BENCHMARK DE RENDIMIENTO
+   Comparación entre conexiones sin Connection Pool y conexiones reutilizadas
+   mediante un Connection Pool.
+
+2. FUGA DE CONEXIONES (CONNECTION LEAK)
+   Simulación de conexiones retenidas intencionalmente hasta provocar el
+   agotamiento del pool y la excepción DPY-4005.
+
+3. DIAGNÓSTICO DE LA BASE DE DATOS
+   Consulta de sesiones y procesos Oracle mediante vistas dinámicas como
+   V$SESSION y V$PROCESS.
+
+4. SEGURIDAD DE CREDENCIALES
+   Demostración del uso de variables de entorno para evitar almacenar
+   credenciales directamente en el código fuente.
+
+5. CONECTIVIDAD ORACLE DESDE PYTHON
+   Uso de python-oracledb en modo Thin para establecer conexiones con
+   Oracle Database mediante Oracle Net / EZCONNECT.
+
+USO:
+
     python3 demo_conectividad.py --diagnostico
+
     python3 demo_conectividad.py --benchmark
+    python3 demo_conectividad.py --benchmark --iteraciones 30
+
     python3 demo_conectividad.py --fuga
+    python3 demo_conectividad.py --leak
+
     python3 demo_conectividad.py --seguridad
+
     python3 demo_conectividad.py --menu
+
+NOTA:
+Los resultados del benchmark dependen del entorno de ejecución, la
+configuración de Oracle Database, la red y los recursos disponibles.
+Por este motivo, los valores obtenidos localmente deben interpretarse
+como mediciones experimentales y no como valores universales.
 """
 
 import sys
@@ -28,9 +60,10 @@ except ImportError:
     print("Error: El paquete 'oracledb' no esta instalado. Instalar con: pip install oracledb")
     sys.exit(1)
 
-# =============================================================================
-# CONFIGURACION DE CONEXION (Variables de entorno con fallback a defaults)
-# =============================================================================
+# ============================================================================
+# MI CONFIGURACION DE CONEXION (Variables de entorno con fallback a defaults locales)
+# ===========================================================================
+
 DB_HOST = os.environ.get("ORACLE_HOST", "localhost")
 DB_PORT = int(os.environ.get("ORACLE_PORT", "1521"))
 DB_SERVICE = os.environ.get("ORACLE_SERVICE", "FREEPDB1")
@@ -52,7 +85,6 @@ C_CYAN = "\033[36m"
 
 
 def print_banner(title):
-    """Imprime un banner con formato uniforme."""
     print(f"\n{C_BOLD}{C_BLUE}{'=' * 80}{C_RESET}")
     print(f"{C_BOLD}{C_CYAN}{title}{C_RESET}")
     print(f"{C_BOLD}{C_BLUE}{'=' * 80}{C_RESET}\n")
@@ -160,61 +192,215 @@ def simular_fuga(duracion_espera_segundos=15):
     print("del pool pero ante un error NO ejecuta connection.close() / release().\n")
 
     max_conexiones = 3
-    print(f"Configurando Connection Pool con limite estricto de {C_BOLD}MAX={max_conexiones}{C_RESET} conexiones.")
-    print(f"Modo de espera: {C_BOLD}POOL_GETMODE_TIMEDWAIT{C_RESET} con timeout de 2000 ms.\n")
+
+    print(
+        f"Configurando Connection Pool con limite estricto de "
+        f"{C_BOLD}MAX={max_conexiones}{C_RESET} conexiones."
+    )
+    print(
+        f"Modo de espera: {C_BOLD}POOL_GETMODE_TIMEDWAIT{C_RESET} "
+        f"con timeout de 2000 ms.\n"
+    )
 
     pool = oracledb.create_pool(
         user=DB_USER,
         password=DB_PASSWORD,
         dsn=DSN,
-        min=1,
+        min=max_conexiones,
         max=max_conexiones,
+
         getmode=oracledb.POOL_GETMODE_TIMEDWAIT,
         wait_timeout=2000
     )
 
     conexiones_fugadas = []
 
-    for i in range(1, max_conexiones + 1):
-        print(f"-> Peticion HTTP {i}: Adquiriendo conexion del pool...")
-        conn = pool.acquire()
-        cur = conn.cursor()
-        cur.execute(f"SELECT 'Sesion Fugada #{i}' FROM DUAL")
-        cur.fetchone()
-        cur.close()
-        # NOTA: Omitimos deliberadamente pool.release(conn) para provocar la fuga
-        conexiones_fugadas.append(conn)
-        print(f"  {C_RED}[FUGA PROVOCADA]{C_RESET} Conexion #{i} quedo retenida.")
-        time.sleep(0.5)
-
-    print(f"\n{C_BOLD}Intentando atender Peticion HTTP {max_conexiones + 1} (pool agotado)...{C_RESET}")
-    t_start = time.perf_counter()
-
     try:
-        conn_extra = pool.acquire()
-        print("Inesperado: Se adquirio conexion extra.")
-        pool.release(conn_extra)
-    except Exception as e:
-        t_fail = (time.perf_counter() - t_start) * 1000
-        print(f"\n{C_BOLD}{C_RED}FALLO CRITICO CAPTURADO TRAS {t_fail:.1f} ms:{C_RESET}")
-        print(f"  Tipo de Excepcion: {C_BOLD}{type(e).__name__}{C_RESET}")
-        print(f"  Mensaje de Error: {C_RED}{e}{C_RESET}")
-        print(f"  Diagnostico: {C_YELLOW}Pool Exhaustion (Agotamiento total).{C_RESET}")
 
-    print(f"\n{C_CYAN}Manteniendo las {max_conexiones} conexiones huerfanas abiertas {duracion_espera_segundos} seg...{C_RESET}")
-    print(f"  Consulta en otra pestana: {C_BOLD}SELECT sid, serial#, username, status, last_call_et FROM v$session WHERE type='USER'{C_RESET}\n")
+        # ---------------------------------------------------------
+        # PETICIONES 1, 2 y 3
+        # Cada una adquiere una conexión y deliberadamente
+        # NO la devuelve al pool.
+        # ---------------------------------------------------------
+        for i in range(1, max_conexiones + 1):
 
-    for s in range(duracion_espera_segundos, 0, -1):
-        sys.stdout.write(f"\r  Tiempo restante: {s:02d} segundos... ")
-        sys.stdout.flush()
-        time.sleep(1)
+            print(
+                f"-> Peticion HTTP {i}: "
+                f"Adquiriendo conexion del pool..."
+            )
 
-    print(f"\n\n{C_GREEN}Liberando conexiones fugadas y cerrando pool...{C_RESET}")
-    for c in conexiones_fugadas:
-        pool.release(c)
-    pool.close()
-    print("Pool cerrado. Recursos liberados.")
+            conn = pool.acquire()
 
+            cur = conn.cursor()
+            cur.execute(f"SELECT 'Sesion Fugada #{i}' FROM DUAL")
+            cur.fetchone()
+            cur.close()
+
+            # =====================================================
+            # ESTA ES LA FUGA
+            # =====================================================
+            # Normalmente deberíamos hacer:
+            #
+            #     pool.release(conn)
+            #
+            # Pero NO lo hacemos.
+            #
+            # La conexión queda retenida por este programa.
+            # =====================================================
+
+            conexiones_fugadas.append(conn)
+
+            print(
+                f"  {C_RED}[FUGA PROVOCADA]{C_RESET} "
+                f"Conexion #{i} quedo retenida."
+            ) 
+
+            print(
+                f"  Estado del pool: "
+                f"busy={pool.busy} / max={pool.max} "
+                f"→ libres={pool.max - pool.busy}"
+            )
+
+            conexiones_libres = max_conexiones - len(conexiones_fugadas)
+
+            print(
+                f"  {C_RED}[FUGA PROVOCADA]{C_RESET} "
+                f"Conexion #{i} quedo retenida. "
+                f"Conexiones libres en pool: {conexiones_libres}"
+            )
+
+            time.sleep(0.5)
+
+        # ---------------------------------------------------------
+        # PETICION 4
+        # Las 3 conexiones están retenidas.
+        # El pool está completamente ocupado.
+        # ---------------------------------------------------------
+
+        print(
+            f"\n{C_BOLD}"
+            f"Intentando atender Peticion HTTP {max_conexiones + 1} "
+            f"(Todas las conexiones agotadas)..."
+            f"{C_RESET}"
+        )
+
+        print(
+            f"  El pool no tiene conexiones libres."
+        )
+        print(
+            f"  Se esperará como máximo {C_BOLD}2000 ms{C_RESET} "
+            f"antes de lanzar la excepción."
+        )
+
+        t_start = time.perf_counter()
+
+        try:
+
+            # Esta llamada queda esperando porque:
+            #
+            # MAX = 3
+            # OCUPADAS = 3
+            # LIBRES = 0
+            #
+            # Después de 2000 ms debe fallar.
+
+            conn_extra = pool.acquire()
+
+            print(
+                f"{C_YELLOW}"
+                "Inesperado: Se adquirio conexion extra."
+                f"{C_RESET}"
+            )
+
+            pool.release(conn_extra)
+
+        except Exception as e:
+
+            t_fail = (time.perf_counter() - t_start) * 1000
+
+            print(
+                f"\n{C_BOLD}{C_RED}"
+                f"FALLO CRITICO CAPTURADO TRAS {t_fail:.1f} ms:"
+                f"{C_RESET}"
+            )
+
+            print(
+                f"  Tipo de Excepcion: "
+                f"{C_BOLD}{type(e).__name__}{C_RESET}"
+            )
+
+            print(
+                f"  Mensaje de Error: "
+                f"{C_RED}{e}{C_RESET}"
+            )
+
+            print(
+                f"  Diagnostico: "
+                f"{C_YELLOW}"
+                "Pool Exhaustion (Agotamiento total)."
+                f"{C_RESET}"
+            )
+
+        # ---------------------------------------------------------
+        # MANTENER LA FUGA DURANTE 15 SEGUNDOS
+        # ---------------------------------------------------------
+
+        print(
+            f"\n{C_CYAN}"
+            f"Manteniendo las {max_conexiones} conexiones "
+            f"huerfanas abiertas {duracion_espera_segundos} seg..."
+            f"{C_RESET}"
+        )
+
+        print(
+            f"  Consulta en otra pestana: "
+            f"{C_BOLD}"
+            "SELECT sid, serial#, username, status, last_call_et "
+            "FROM v$session WHERE type='USER'"
+            f"{C_RESET}\n"
+        )
+
+        for s in range(duracion_espera_segundos, 0, -1):
+
+            sys.stdout.write(
+                f"\r  Tiempo restante: {s:02d} segundos... "
+            )
+
+            sys.stdout.flush()
+
+            time.sleep(1)
+
+    finally:
+
+        # ---------------------------------------------------------
+        # LIMPIEZA
+        # Ahora SI devolvemos las conexiones al pool.
+        # ---------------------------------------------------------
+
+        print(
+            f"\n\n{C_GREEN}"
+            "Liberando conexiones fugadas..."
+            f"{C_RESET}"
+        )
+
+        for conn in conexiones_fugadas:
+
+            try:
+                pool.release(conn)
+            except Exception as e:
+                print(
+                    f"{C_YELLOW}"
+                    f"Advertencia al liberar conexion: {e}"
+                    f"{C_RESET}"
+                )
+
+        pool.close()
+
+        print(
+            f"{C_GREEN}"
+            "Pool cerrado correctamente."
+            f"{C_RESET}"
+        )
 
 # =============================================================================
 # CASO 3: DIAGNOSTICO FORENSE EN EL DICCIONARIO ORACLE
@@ -309,7 +495,7 @@ def demostrar_seguridad():
 # =============================================================================
 def menu():
     while True:
-        print_banner("MENU PRACTICO EN CONSOLA - MODULO 5 CLASE 1 (CONECTIVIDAD)")
+        print_banner("MENU PRACTICO EN CONSOLA")
         print(f"  {C_BOLD}1.{C_RESET} Benchmark de Conectividad (Sin Pool vs Con Pool)")
         print(f"  {C_BOLD}2.{C_RESET} Simular Fuga de Conexiones (Connection Leak)")
         print(f"  {C_BOLD}3.{C_RESET} Diagnostico Forense en Oracle (V$SESSION, V$PROCESS, PGA)")
@@ -332,18 +518,19 @@ def menu():
         else:
             print(f"{C_RED}Opcion invalida. Intente de nuevo.{C_RESET}")
 
-
 # =============================================================================
 # PUNTO DE ENTRADA PRINCIPAL (argparse)
 # =============================================================================
 def main():
     parser = argparse.ArgumentParser(
-        description="Demo de Conectividad y Pooling en Oracle 23ai - Modulo 5 Clase 1"
+        description="Demo de Conectividad y Pooling"
     )
     parser.add_argument("--benchmark", action="store_true",
                         help="Ejecutar benchmark Sin Pool vs Con Pool")
-    parser.add_argument("--fuga", action="store_true",
-                        help="Simular fuga de conexiones (Connection Leak)")
+    parser.add_argument("--iteraciones", type=int, default=30,
+                        help="Cantidad de consultas para el benchmark (por defecto: 30)")
+    parser.add_argument("--fuga", "--leak", action="store_true", dest="fuga",
+                        help="Simula una fuga de conexiones")
     parser.add_argument("--diagnostico", action="store_true",
                         help="Ejecutar diagnostico forense en V$SESSION y V$PROCESS")
     parser.add_argument("--seguridad", action="store_true",
@@ -361,7 +548,7 @@ def main():
 
     # Ejecutar segun el argumento recibido
     if args.benchmark:
-        ejecutar_benchmark()
+         ejecutar_benchmark(args.iteraciones)
     elif args.fuga:
         simular_fuga()
     elif args.diagnostico:
