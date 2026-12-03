@@ -53,12 +53,15 @@ import sys
 import os
 import time
 import argparse
+from dotenv import load_dotenv
 
 try:
     import oracledb
 except ImportError:
     print("Error: El paquete 'oracledb' no esta instalado. Instalar con: pip install oracledb")
     sys.exit(1)
+
+load_dotenv()
 
 # ============================================================================
 # MI CONFIGURACION DE CONEXION (Variables de entorno con fallback a defaults locales)
@@ -67,8 +70,8 @@ except ImportError:
 DB_HOST = os.environ.get("ORACLE_HOST", "localhost")
 DB_PORT = int(os.environ.get("ORACLE_PORT", "1521"))
 DB_SERVICE = os.environ.get("ORACLE_SERVICE", "FREEPDB1")
-DB_USER = os.environ.get("ORACLE_USER", "system")
-DB_PASSWORD = os.environ.get("ORACLE_PASSWORD", "1234")
+DB_USER = os.environ.get("ORACLE_USER")
+DB_PASSWORD = os.environ.get("ORACLE_PASSWORD")
 
 DSN = f"{DB_HOST}:{DB_PORT}/{DB_SERVICE}"
 
@@ -539,6 +542,13 @@ def main():
                         help="Mostrar menu interactivo")
 
     args = parser.parse_args()
+
+    # Validacion temprana de credenciales antes de intentar conectar
+    if not DB_USER or not DB_PASSWORD:
+        print(f"{C_RED}Error: Faltan credenciales de Oracle.{C_RESET}")
+        print("Definí ORACLE_USER y ORACLE_PASSWORD en el entorno o en un archivo .env.")
+        print("Copiá .env.example a .env y completá tus valores reales (no commitear .env).")
+        sys.exit(1)
 
     # Verificar conexion antes de ejecutar cualquier caso
     ok, msg = test_connection()
