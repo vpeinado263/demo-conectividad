@@ -14,9 +14,10 @@ authors = [
 license = {text = "MIT"}
 keywords = ["oracle", "oracledb", "conectividad", "connection-pool", "benchmark"]
 
-[project.dependencies]
-oracledb = ">=1.0"
-python-dotenv = ">=1.0"
+dependencies = [
+    "oracledb>=1.0",
+    "python-dotenv>=1.0",
+]
 
 [project.optional-dependencies]
 dev = [
