@@ -1,0 +1,49 @@
+/* Estilos personalizados para web/dashboard demo-conectividad */
+.slot {
+  transition: all 0.3s ease;
+  border: 2px solid rgba(59, 130, 246, 0.3);
+  background: rgba(59, 130, 246, 0.1);
+}
+.slot.occupied {
+  border-color: #ef4444;
+  background: #fee2e2;
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+}
+.slot.free {
+  border-color: #10b981;
+  background: #d1fae5;
+}
+.slot.pending {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.metric-card {
+  transition: transform 0.2s ease;
+}
+.metric-card:hover {
+  transform: translateY(-2px);
+}
+
+.tab-btn.active {
+  border-bottom-color: #2563eb;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.nav-link {
+  transition: color 0.2s ease;
+}
+.nav-link:hover {
+  color: #2563eb;
+}
+
+.section {
+  scroll-margin-top: 80px;
+}

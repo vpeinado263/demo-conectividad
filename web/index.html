@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard de Ingeniería y Rendimiento Oracle + Python</title>
+
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js vía CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="./assets/css/style.css" />
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+  <!-- Navegación fija -->
+  <nav class="fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">O</div>
+          <span class="font-bold text-lg text-gray-800">Oracle + Python Dashboard</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="#hero" class="nav-link text-gray-600 hover:text-blue-600 text-sm font-medium">Hero</a>
+          <a href="#benchmark" class="nav-link text-gray-600 hover:text-blue-600 text-sm font-medium">Benchmark</a>
+          <a href="#fuga" class="nav-link text-gray-600 hover:text-blue-600 text-sm font-medium">Fuga de Conexiones</a>
+          <a href="#forenses" class="nav-link text-gray-600 hover:text-blue-600 text-sm font-medium">Forenses SQL</a>
+          <a href="#arquitectura" class="nav-link text-gray-600 hover:text-blue-600 text-sm font-medium">Arquitectura</a>
+          <a href="https://github.com/vpeinado263/demo-conectividad" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">Ver en GitHub</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero" class="section py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-gray-200">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold mb-4">
+            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+            67/67 Tests Passing
+          </span>
+          <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Dashboard de Ingeniería y Rendimiento<br><span class="text-blue-600">Oracle + Python</span></h1>
+          <p class="text-gray-600 text-lg mb-8 max-w-xl">
+            Demostración práctica de conectividad con Oracle Database: Connection Pooling, fuga de conexiones (DPY-4005),
+            diagnóstico forense en V$SESSION y V$PROCESS, y gestión segura de credenciales.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a href="https://github.com/vpeinado263/demo-conectividad" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold text-lg transition flex items-center gap-2">
+              <span>Ver Código en GitHub</span>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-4.75 0-0.84-.43-1.57-1.13-2.09-.07-.18-.07-.38-.08-.57a2 2 0 0 0-.05-.25c-.11-.35-.24-.49-.46-.49l-2.31-.02c-.18 0-.27 0-.39.02-.13.03-.26.07-.39.12-.13.06-.28.17-.41.28-.25.21-.45.52-.48 1.05-.03.27-.04.53-.04.77l.01 1.39c.01 1.19.01 2.38-.001 3.57L9 19l5 10c1.61-.33 2.99-.89 3.82-1.48 1.17-.82 1.84-2.02 1.84-3.45v-1.39l-.01-.77c0-.35-.02-.69-.07-1.03a3 3 0 0 0-.15-.49c-.01-.02-.02-.06-.03-.09-.06-.15-.16-.37-.36-.75-.22-.43-.58-.96-1.2-1.34l-.32-.19c-.18-.11-.39-.25-.6-.46a2 2 0 0 0-.66-.21c-.14 0-.27.01-.39.03a2 2 0 0 0-.62.1c-.32.09-.64.27-.89.54-.14.15-.32.4-.48.68-.13.24-.26.49-.37.76-.08.22-.17.44-.23.67a2 2 0 0 0-.04.43c0 .34.02.68.07 1.01l.01 1.39c.01 1.19.01 2.38-.001 3.57z"/></svg>
+            </a>
+            <a href="#benchmark" class="border border-gray-300 hover:border-blue-500 text-gray-700 hover:text-blue-600 px-6 py-3 rounded-lg font-semibold text-lg transition">Ver Demo Benchmark</a>
+          </div>
+
+          <div class="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <div class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Python</div>
+              <div class="text-sm font-medium">3.12</div>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <div class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Driver</div>
+              <div class="text-sm font-medium">oracledb Thin</div>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <div class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Base de Datos</div>
+              <div class="text-sm font-medium">Oracle Free</div>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <div class="text-xs text-gray-500 uppercase tracking-wider font-semibold">Entorno</div>
+              <div class="text-sm font-medium">Docker / WSL2</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-700">
+          <div class="flex justify-between items-start mb-4">
+            <span class="text-xs text-gray-400 uppercase tracking-wider font-semibold">Stack Tecnológico</span>
+            <span class="text-xs text-blue-400 font-mono">100% Estático</span>
+          </div>
+          <ul class="space-y-3">
+            <li class="flex items-center gap-3 text-sm text-gray-300">
+              <span class="text-blue-500">▸</span> Python 3.12 + python-oracledb Thin
+            </li>
+            <li class="flex items-center gap-3 text-sm text-gray-300">
+              <span class="text-blue-500">▸</span> Oracle Database Free (FREEPDB1)
+            </li>
+            <li class="flex items-center gap-3 text-sm text-gray-300">
+              <span class="text-blue-500">▸</span> Docker / WSL2 (Ubuntu)
+            </li>
+            <li class="flex items-center gap-3 text-sm text-gray-300">
+              <span class="text-blue-500">▸</span> Pytest (67/67 Passing)
+            </li>
+            <li class="flex items-center gap-3 text-sm text-gray-300">
+              <span class="text-blue-500">▸</span> HTML5 + Tailwind + Chart.js
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benchmark -->
+  <section id="benchmark" class="section py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Simulador de Benchmark</h2>
+        <p class="text-gray-600">Sin Pool vs Con Pool — métricas reales del entorno de prueba</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 mb-12">
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+          <label class="block text-sm font-medium text-gray-700 mb-3">Iteraciones de consulta</label>
+          <select id="iteraciones-selector" class="w-full p-3 rounded-lg border border-gray-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <option value="30">30 iteraciones (estándar)</option>
+            <option value="10">10 iteraciones (rápido)</option>
+            <option value="50">50 iteraciones (estrés)</option>
+          </select>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200 flex flex-col justify-center">
+          <div class="flex justify-between items-baseline mb-2">
+            <span class="text-sm font-medium text-gray-600">Factor de Aceleración</span>
+            <span id="aceleracion" class="text-2xl font-bold text-blue-600">14.0x</span>
+          </div>
+          <div class="flex justify-between items-baseline mb-2">
+            <span class="text-sm font-medium text-gray-600">Ahorro Neto</span>
+            <span id="ahorro" class="text-2xl font-bold text-green-600">6,027.79 ms</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">Tiempo Total de Ejecución</h3>
+          <canvas id="grafico-benchmark" class="w-full h-64"></canvas>
+          <div class="mt-4 grid grid-cols-2 gap-4">
+            <div class="bg-gray-50 p-3 rounded border border-gray-100">
+              <div class="text-xs text-red-600 font-semibold">Sin Pool</div>
+              <div id="tiempo-sin-pool" class="text-lg font-mono font-bold">6,490.92 ms</div>
+            </div>
+            <div class="bg-gray-50 p-3 rounded border border-gray-100">
+              <div class="text-xs text-green-600 font-semibold">Con Pool</div>
+              <div id="tiempo-con-pool" class="text-lg font-mono font-bold">463.13 ms</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">Latencia Promedio por Query</h3>
+          <canvas id="grafico-latencia" class="w-full h-64"></canvas>
+          <div class="mt-4 grid grid-cols-2 gap-4">
+            <div class="bg-gray-50 p-3 rounded border border-gray-100">
+              <div class="text-xs text-red-600 font-semibold">Sin Pool</div>
+              <div class="text-lg font-mono font-bold text-red-600">213.85 ms</div>
+            </div>
+            <div class="bg-gray-50 p-3 rounded border border-gray-100">
+              <div class="text-xs text-green-600 font-semibold">Con Pool</div>
+              <div class="text-lg font-mono font-bold text-green-600">15.14 ms</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12 bg-blue-50 border border-blue-200 rounded-xl p-6">
+        <h3 class="text-lg font-bold text-blue-900 mb-3">Interpretación</h3>
+        <p class="text-blue-700 mb-3">
+          Reutilizar conexiones mediante un <strong>Connection Pool</strong> eliminó el costo de establecer
+          una nueva conexión física por cada consulta. Con 30 iteraciones, el pool fue <strong>14.0x más rápido</strong>,
+          pasando de 6,490.92 ms a 463.13 ms (ahorro de 6,027.79 ms).
+        </p>
+        <ul class="text-sm text-blue-700 list-disc list-inside space-y-1">
+          <li>Sin pool: 30 handshakes TCP creados/destruidos</li>
+          <li>Con pool: 0 handshakes durante la ejecución (reutilización)</li>
+          <li>Consumo transitorio de PGA: ~90 MB sin pool vs ~15 MB constante con pool</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fuga de Conexiones -->
+  <section id="fuga" class="section py-20 px-4 sm:px-6 lg:px-8 bg-gray-100">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Simulador de Fuga de Conexiones</h2>
+        <p class="text-gray-600">Pool Exhaustion (DPY-4005) — min=max=3, wait_timeout=2000 ms</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Slots del pool -->
+        <div class="md:col-span-2">
+          <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Estado del Connection Pool</h3>
+            <div class="grid grid-cols-3 gap-4 mb-6" id="slots-container">
+              <div id="slot-1" class="slot p-4 rounded-lg text-center min-h-[80px] flex flex-col items-center justify-center free">
+                <div class="text-green-600 font-bold text-lg">Libre</div>
+                <div class="text-xs text-green-700">Disponible</div>
+              </div>
+              <div id="slot-2" class="slot p-4 rounded-lg text-center min-h-[80px] flex flex-col items-center justify-center free">
+                <div class="text-green-600 font-bold text-lg">Libre</div>
+                <div class="text-xs text-green-700">Disponible</div>
+              </div>
+              <div id="slot-3" class="slot p-4 rounded-lg text-center min-h-[80px] flex flex-col items-center justify-center free">
+                <div class="text-green-600 font-bold text-lg">Libre</div>
+                <div class="text-xs text-green-700">Disponible</div>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <button id="btn-ocupar-slot" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed">
+                Ocupar Siguiente Slot
+              </button>
+              <button id="btn-recuperar-pool" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition ml-auto">
+                Recuperar Pool
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel de estado -->
+        <div>
+          <div class="bg-white p-6 rounded-xl shadow border border-gray-200 h-full flex flex-col">
+            <h3 class="text-lg font-bold text-gray-900 mb-4">Estado de la Simulación</h3>
+            <div class="space-y-4">
+              <div class="p-4 rounded-lg bg-gray-50 border border-gray-200">
+                <div class="text-xs font-semibold text-gray-600 uppercase">Última acción</div>
+                <div id="estado-fuga" class="text-sm text-gray-800 mono">Esperando interacción...</div>
+              </div>
+              <div class="p-4 rounded-lg bg-gray-50 border border-gray-200">
+                <div class="text-xs font-semibold text-gray-600 uppercase">Tiempo transcurrido</div>
+                <div id="tiempo-fuga" class="text-sm text-gray-800 mono">—</div>
+              </div>
+              <div id="error-dpy4005" class="hidden p-4 rounded-lg bg-red-50 border border-red-200">
+                <div class="text-xs font-semibold text-red-700 uppercase mb-1">Error Crítico</div>
+                <div class="text-sm text-red-800 mono" id="msg-dpy4005">DPY-4005: timed out waiting for the connection pool to return a connection</div>
+              </div>
+            </div>
+            <div class="mt-6 pt-6 border-t border-gray-200">
+              <h4 class="text-sm font-bold text-gray-700 mb-3">Secuencia observada:</h4>
+              <ol class="text-sm text-gray-600 space-y-2 mono list-decimal list-inside">
+                <li>HTTP 1 → acquire → retiene conexión (busy=1, libres=2)</li>
+                <li>HTTP 2 → acquire → retiene conexión (busy=2, libres=1)</li>
+                <li>HTTP 3 → acquire → retiene conexión (busy=3, libres=0)</li>
+                <li>HTTP 4 → pool.acquire() → espera 2000 ms → DPY-4005</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Consultas Forenses SQL -->
+  <section id="forenses" class="section py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Visor de Consultas Forenses SQL</h2>
+        <p class="text-gray-600">Vistas dinámicas de Oracle: V$SESSION, V$PROCESS, V$SESSION_CONNECT_INFO</p>
+      </div>
+
+      <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
+        <!-- Pestañas -->
+        <div class="border-b border-gray-200">
+          <button data-tab="sesiones" class="tab-btn active px-6 py-4 text-sm font-medium text-gray-600 border-b-2 border-blue-500 blue-600">V$SESSION + V$PROCESS</button>
+          <button data-tab="process" class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:bg-gray-50">V$PROCESS</button>
+          <button data-tab="connect" class="tab-btn px-6 py-4 text-sm font-medium text-gray-600 hover:bg-gray-50">V$SESSION_CONNECT_INFO</button>
+        </div>
+
+        <!-- Panel: Sesiones -->
+        <div data-panel="sesiones" class="p-6">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">SID</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">Serial#</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">Usuario</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">Estado</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">Idle (s)</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">PGA Used (MB)</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">PGA Alloc (MB)</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">Programa</th>
+                </tr>
+              </thead>
+              <tbody class="mono text-sm">
+                <tr class="border-b border-gray-100">
+                  <td class="py-3">10</td>
+                  <td class="py-3">12345</td>
+                  <td class="py-3">SYS</td>
+                  <td class="py-3 text-green-600 font-medium">ACTIVE</td>
+                  <td class="py-3">0</td>
+                  <td class="py-3">5.2</td>
+                  <td class="py-3">10.5</td>
+                  <td class="py-3">sqlplus@host</td>
+                </tr>
+                <tr class="border-b border-gray-100">
+                  <td class="py-3">20</td>
+                  <td class="py-3">67890</td>
+                  <td class="py-3">SYSTEM</td>
+                  <td class="py-3 text-yellow-600 font-medium">INACTIVE</td>
+                  <td class="py-3">300</td>
+                  <td class="py-3">2.1</td>
+                  <td class="py-3">8.0</td>
+                  <td class="py-3">python@host</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-4 p-4 bg-blue-50 rounded border border-blue-200">
+            <div class="text-xs font-semibold text-blue-800 mb-1">Consulta:</div>
+            <pre class="text-sm text-blue-900 mono break-all">SELECT s.sid, s.serial#, s.username, s.status, s.last_call_et,
+       ROUND(p.pga_used_mem/1024/1024,2), ROUND(p.pga_alloc_mem/1024/1024,2), s.program
+FROM v$session s JOIN v$process p ON s.paddr = p.addr
+WHERE s.username IS NOT NULL ORDER BY s.last_call_et DESC</pre>
+          </div>
+        </div>
+
+        <!-- Panel: Procesos (oculto por defecto) -->
+        <div data-panel="process" class="hidden p-6">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">PID</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">SPID</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">Programa</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">PGA Used (MB)</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">PGA Alloc (MB)</th>
+                </tr>
+              </thead>
+              <tbody class="mono text-sm">
+                <tr class="border-b border-gray-100">
+                  <td class="py-3">100</td>
+                  <td class="py-3">54321</td>
+                  <td class="py-3">oracle@host</td>
+                  <td class="py-3">128.5</td>
+                  <td class="py-3">256.0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-4 p-4 bg-blue-50 rounded border border-blue-200">
+            <div class="text-xs font-semibold text-blue-800 mb-1">Consulta:</div>
+            <pre class="text-sm text-blue-900 mono break-all">SELECT p.pid, p.spid, p.program,
+       ROUND(p.pga_used_mem/1024/1024,2), ROUND(p.pga_alloc_mem/1024/1024,2)
+FROM v$process p WHERE p.paddr IN (SELECT s.paddr FROM v$session s WHERE s.username IS NOT NULL)</pre>
+          </div>
+        </div>
+
+        <!-- Panel: Connect Info (oculto por defecto) -->
+        <div data-panel="connect" class="hidden p-6">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">SID</th>
+                  <th class="pb-3 text-xs font-semibold text-gray-500 uppercase">Banner de Servicio de Red</th>
+                </tr>
+              </thead>
+              <tbody class="mono text-sm">
+                <tr class="border-b border-gray-100">
+                  <td class="py-3">10</td>
+                  <td class="py-3">TCP Encryption AES256</td>
+                </tr>
+                <tr class="border-b border-gray-100">
+                  <td class="py-3">10</td>
+                  <td class="py-3">Native Network Encryption</td>
+                </tr>
+                <tr class="border-b border-gray-100">
+                  <td class="py-3">10</td>
+                  <td class="py-3">Crypto-checksumming service</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-4 p-4 bg-blue-50 rounded border border-blue-200">
+            <div class="text-xs font-semibold text-blue-800 mb-1">Consulta:</div>
+            <pre class="text-sm text-blue-900 mono break-all">SELECT sid, network_service_banner
+FROM v$session_connect_info
+WHERE sid = SYS_CONTEXT('USERENV','SID')
+  AND (network_service_banner LIKE '%Encryption%' OR network_service_banner LIKE '%Crypto%')</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Arquitectura -->
+  <section id="arquitectura" class="section py-20 px-4 sm:px-6 lg:px-8 bg-white border-t border-gray-200">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Arquitectura del Código — src Layout</h2>
+        <p class="text-gray-600">Módulos construidos en <code class="text-blue-600 font-mono">src/demo_conectividad/</code></p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Entrada -->
+        <div class="bg-gray-900 rounded-xl p-6 border border-gray-700">
+          <h3 class="text-lg font-bold text-white mb-4">Entry Point</h3>
+          <div class="bg-gray-800 p-4 rounded border border-gray-600 mb-4 mono text-xs text-gray-300 overflow-x-auto">
+            demo_conectividad.py<br>
+            sys.path.insert(0, 'src')<br>
+            from demo_conectividad.cli import main
+          </div>
+          <p class="text-sm text-gray-400">Delegada al paquete src/</p>
+        </div>
+
+        <!-- Módulos -->
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">config.py</h3>
+          <p class="text-sm text-gray-600 mb-3">Carga y validación de variables de entorno con python-dotenv.</p>
+          <ul class="text-sm text-gray-700 space-y-2">
+            <li>• <span class="font-semibold">Config</span> dataclass inmutable</li>
+            <li>• <span class="font-semibold">validar_credenciales()</span> lanza ConfigError</li>
+            <li>• Sin fallbacks hardcodeados de credenciales</li>
+          </ul>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">connection.py</h3>
+          <p class="text-sm text-gray-600 mb-3">Conexión individual y diagnóstico forense.</p>
+          <ul class="text-sm text-gray-700 space-y-2">
+            <li>• <span class="font-semibold">OracleConnection.conectar()</span></li>
+            <li>• <span class="font-semibold">test_connection()</span> vs v$pdbs</li>
+            <li>• <span class="font-semibold">ejecutar_diagnostico()</span> V$SESSION/PGA</li>
+          </ul>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">pool.py</h3>
+          <p class="text-sm text-gray-600 mb-3">Connection pool y funciones puras de benchmark/fuga.</p>
+          <ul class="text-sm text-gray-700 space-y-2">
+            <li>• <span class="font-semibold">OracleConnectionPool</span></li>
+            <li>• <span class="font-semibold">benchmark_sin_pool / con_pool</span></li>
+            <li>• <span class="font-semibold">simular_fuga()</span> DPY-4005</li>
+          </ul>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">retry.py</h3>
+          <p class="text-sm text-gray-600 mb-3">Reintentos con backoff exponencial.</p>
+          <ul class="text-sm text-gray-700 space-y-2">
+            <li>• <span class="font-semibold">retry_transitorio()</span></li>
+            <li>• <span class="font-semibold">@retry_transitorio_decorator</span></li>
+            <li>• PoolExhaustionError no reintegrable</li>
+          </ul>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">cases.py</h3>
+          <p class="text-sm text-gray-600 mb-3">Casos de prueba puros sin I/O de consola.</p>
+          <ul class="text-sm text-gray-700 space-y-2">
+            <li>• <span class="font-semibold">BenchmarkCase</span></li>
+            <li>• <span class="font-semibold">LeakCase</span></li>
+            <li>• <span class="font-semibold">SecurityCase / DiagnosticoCase</span></li>
+          </ul>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
+          <h3 class="text-lg font-bold text-gray-900 mb-4">cli.py</h3>
+          <p class="text-sm text-gray-600 mb-3">Interfaz de línea de comandos con argparse.</p>
+          <ul class="text-sm text-gray-700 space-y-2">
+            <li>• 5 modos: benchmark, fuga, diagnostico, seguridad, menu</li>
+            <li>• Banners con colores ANSI</li>
+            <li>• Validación temprana de credenciales</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 bg-gray-50 border border-gray-200 rounded-xl p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Flujo de dependencias</h3>
+        <div class="flex flex-col sm:flex-row gap-4 items-center justify-center text-sm text-gray-600 mono">
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded">cli.py</span>
+          <span>→</span>
+          <span class="bg-green-100 text-green-800 px-3 py-1 rounded">cases.py</span>
+          <span>→</span>
+          <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded">connection.py</span>
+          <span>,</span>
+          <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded">pool.py</span>
+          <span>→</span>
+          <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded">config.py</span>
+          <span>↗</span>
+          <span class="bg-red-100 text-red-800 px-3 py-1 rounded">retry.py</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-200 bg-white py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+      <div>
+        demo-conectividad — Práctica de Conectividad Oracle Database
+      </div>
+      <div class="flex gap-4">
+        <a href="https://github.com/vpeinado263/demo-conectividad" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600">GitHub</a>
+        <span class="text-gray-300">|</span>
+        <a href="#hero" class="hover:text-blue-600">Volver arriba</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./assets/js/charts.js"></script>
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>

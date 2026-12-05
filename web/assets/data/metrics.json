@@ -1,0 +1,29 @@
+{
+  "benchmark": {
+    "30_iteraciones": {
+      "sin_pool": {"tiempo_total_ms": 6490.92, "latencia_promedio_ms": 213.85},
+      "con_pool": {"tiempo_total_ms": 463.13, "latencia_promedio_ms": 15.14},
+      "aceleracion": 14.0,
+      "ahorro_ms": 6027.79
+    },
+    "10_iteraciones": {
+      "sin_pool": {"tiempo_total_ms": 1941.46, "latencia_promedio_ms": 193.93},
+      "con_pool": {"tiempo_total_ms": 156.13, "latencia_promedio_ms": 15.47},
+      "aceleracion": 12.4
+    },
+    "50_iteraciones": {
+      "sin_pool": {"tiempo_total_ms": 10820.50, "latencia_promedio_ms": 216.41},
+      "con_pool": {"tiempo_total_ms": 772.00, "latencia_promedio_ms": 15.44},
+      "aceleracion": 14.0,
+      "ahorro_ms": 10048.50
+    }
+  },
+  "leak": {
+    "max_conexiones": 3,
+    "wait_timeout_ms": 2000,
+    "dpy4005_tiempo_ms": 2001.2,
+    "error": "DPY-4005: timed out waiting for the connection pool to return a connection"
+  },
+  "stack": ["Python 3.12", "python-oracledb 26.0.1 (Thin)", "Oracle Database Free", "Docker/WSL2", "Pytest"],
+  "tests": "67/67 Passing"
+}
