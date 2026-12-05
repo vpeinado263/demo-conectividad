@@ -43,7 +43,7 @@
   </nav>
 
   <!-- Hero -->
-  <section id="hero" class="section py-20 px-4 sm:px-6 lg:px-8 bg-white border-b border-gray-200">
+  <section id="hero" class="section py-16 px-4 sm:px-6 lg:px-8 bg-white border-b border-gray-200">
     <div class="max-w-7xl mx-auto">
       <div class="grid md:grid-cols-2 gap-12 items-center">
         <div>
@@ -112,7 +112,7 @@
   </section>
 
   <!-- Benchmark -->
-  <section id="benchmark" class="section py-20 px-4 sm:px-6 lg:px-8">
+  <section id="benchmark" class="section py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-7xl mx-auto">
       <div class="text-center mb-12">
         <h2 class="text-3xl font-bold text-gray-900 mb-2">Simulador de Benchmark</h2>
@@ -143,7 +143,7 @@
       <div class="grid md:grid-cols-2 gap-8">
         <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
           <h3 class="text-lg font-bold text-gray-900 mb-4">Tiempo Total de Ejecución</h3>
-          <canvas id="grafico-benchmark" class="w-full h-64"></canvas>
+          <canvas id="grafico-benchmark" class="w-full h-48"></canvas>
           <div class="mt-4 grid grid-cols-2 gap-4">
             <div class="bg-gray-50 p-3 rounded border border-gray-100">
               <div class="text-xs text-red-600 font-semibold">Sin Pool</div>
@@ -158,7 +158,7 @@
 
         <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
           <h3 class="text-lg font-bold text-gray-900 mb-4">Latencia Promedio por Query</h3>
-          <canvas id="grafico-latencia" class="w-full h-64"></canvas>
+          <canvas id="grafico-latencia" class="w-full h-48"></canvas>
           <div class="mt-4 grid grid-cols-2 gap-4">
             <div class="bg-gray-50 p-3 rounded border border-gray-100">
               <div class="text-xs text-red-600 font-semibold">Sin Pool</div>
@@ -189,7 +189,7 @@
   </section>
 
   <!-- Fuga de Conexiones -->
-  <section id="fuga" class="section py-20 px-4 sm:px-6 lg:px-8 bg-gray-100">
+  <section id="fuga" class="section py-12 px-4 sm:px-6 lg:px-8 bg-gray-100">
     <div class="max-w-7xl mx-auto">
       <div class="text-center mb-12">
         <h2 class="text-3xl font-bold text-gray-900 mb-2">Simulador de Fuga de Conexiones</h2>
@@ -202,15 +202,15 @@
           <div class="bg-white p-6 rounded-xl shadow border border-gray-200">
             <h3 class="text-lg font-bold text-gray-900 mb-4">Estado del Connection Pool</h3>
             <div class="grid grid-cols-3 gap-4 mb-6" id="slots-container">
-              <div id="slot-1" class="slot p-4 rounded-lg text-center min-h-[80px] flex flex-col items-center justify-center free">
+              <div id="slot-1" class="slot p-4 rounded-lg text-center min-h-[60px] flex flex-col items-center justify-center free">
                 <div class="text-green-600 font-bold text-lg">Libre</div>
                 <div class="text-xs text-green-700">Disponible</div>
               </div>
-              <div id="slot-2" class="slot p-4 rounded-lg text-center min-h-[80px] flex flex-col items-center justify-center free">
+              <div id="slot-2" class="slot p-4 rounded-lg text-center min-h-[60px] flex flex-col items-center justify-center free">
                 <div class="text-green-600 font-bold text-lg">Libre</div>
                 <div class="text-xs text-green-700">Disponible</div>
               </div>
-              <div id="slot-3" class="slot p-4 rounded-lg text-center min-h-[80px] flex flex-col items-center justify-center free">
+              <div id="slot-3" class="slot p-4 rounded-lg text-center min-h-[60px] flex flex-col items-center justify-center free">
                 <div class="text-green-600 font-bold text-lg">Libre</div>
                 <div class="text-xs text-green-700">Disponible</div>
               </div>
@@ -260,7 +260,7 @@
   </section>
 
   <!-- Consultas Forenses SQL -->
-  <section id="forenses" class="section py-20 px-4 sm:px-6 lg:px-8">
+  <section id="forenses" class="section py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-7xl mx-auto">
       <div class="text-center mb-12">
         <h2 class="text-3xl font-bold text-gray-900 mb-2">Visor de Consultas Forenses SQL</h2>
@@ -395,7 +395,7 @@ WHERE sid = SYS_CONTEXT('USERENV','SID')
   </section>
 
   <!-- Arquitectura -->
-  <section id="arquitectura" class="section py-20 px-4 sm:px-6 lg:px-8 bg-white border-t border-gray-200">
+  <section id="arquitectura" class="section py-12 px-4 sm:px-6 lg:px-8 bg-white border-t border-gray-200">
     <div class="max-w-7xl mx-auto">
       <div class="text-center mb-12">
         <h2 class="text-3xl font-bold text-gray-900 mb-2">Arquitectura del Código — src Layout</h2>
@@ -491,7 +491,7 @@ WHERE sid = SYS_CONTEXT('USERENV','SID')
   </section>
 
   <!-- Footer -->
-  <footer class="border-t border-gray-200 bg-white py-8 px-4 sm:px-6 lg:px-8">
+  <footer class="border-t border-gray-200 bg-white py-6 px-4 sm:px-6 lg:px-8">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
       <div>
         demo-conectividad — Práctica de Conectividad Oracle Database

@@ -1,12 +1,25 @@
 {
-  "name": "demo-conectividad-web",
-  "version": "1.0.0",
-  "description": "Dashboard estático de Ingeniería y Rendimiento Oracle + Python",
-  "main": "index.html",
-  "scripts": {
-    "dev": "vercel dev",
-    "deploy": "vercel --prod"
-  },
-  "keywords": ["oracle", "python", "oracledb", "connection-pool", "dashboard"],
-  "author": "vpeinado263"
+  "version": 2,
+  "buildCommand": "echo 'No build required - static site'",
+  "outputDirectory": ".",
+  "devCommand": "vercel dev",
+  "installCommand": "echo 'No install required'",
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
 }

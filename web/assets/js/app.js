@@ -149,7 +149,7 @@ function actualizarSlotsFuga(cantidad) {
     const slot = document.getElementById(`slot-${i}`);
     if (!slot) continue;
 
-    slot.className = 'slot p-4 rounded-lg text-center min-h-[80px] flex flex-col items-center justify-center';
+    slot.className = 'slot p-4 rounded-lg text-center min-h-[60px] flex flex-col items-center justify-center';
     if (i <= cantidad) {
       slot.classList.add('occupied');
       slot.innerHTML = `<div class="text-red-600 font-bold text-lg">Ocupado</div><div class="text-xs text-red-700">Conexión ${i}</div>`;
