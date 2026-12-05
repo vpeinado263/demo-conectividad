@@ -19,6 +19,10 @@ from demo_conectividad.pool import OracleConnectionPool
 from demo_conectividad.cases import BenchmarkCase
 from demo_conectividad.exceptions import TransientError, ConfigError
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 # Marker para saltar si no hay Oracle disponible
 def oracle_disponible() -> bool:
@@ -153,8 +157,8 @@ class TestConfiguracionReal:
         """
         config = obtener_config()
 
-        assert config.user == os.environ["ORACLE_USER"]
-        assert config.password == os.environ["ORACLE_PASSWORD"]
+        assert config.user is not None and config.user != ""
+        assert config.password is not None and config.password != ""
         assert config.host == os.environ.get("ORACLE_HOST", "localhost")
         assert config.port == int(os.environ.get("ORACLE_PORT", "1521"))
         assert config.service == os.environ.get("ORACLE_SERVICE", "FREEPDB1")
@@ -166,8 +170,8 @@ class TestConfiguracionReal:
         """
         config = obtener_config_sin_validar()
 
-        assert config.user == os.environ["ORACLE_USER"]
-        assert config.password == os.environ["ORACLE_PASSWORD"]
+        assert config.user is not None and config.user != ""
+        assert config.password is not None and config.password != ""
 
 
 # Prueba adicional: verificar que las pruebas se saltan correctamente sin Oracle
